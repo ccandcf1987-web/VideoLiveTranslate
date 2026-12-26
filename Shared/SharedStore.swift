@@ -9,14 +9,15 @@ enum SharedStore {
     /// extension receive the same provisioned group when the extension is
     /// kept during SideStore installation.
     static let appGroup: String = {
-        if let task = SecTaskCreateFromSelf(nil),
-           let groups = SecTaskCopyValueForEntitlement(
-               task,
-               "com.apple.security.application-groups" as CFString,
-               nil
-           ) as? [String],
-           let first = groups.first, !first.isEmpty {
-            return first
+        // Parse embedded.mobileprovision for provisioned app group.
+        if let url = Bundle.main.url(forResource: "embedded", withExtension: "mobileprovision"),
+           let data = try? Data(contentsOf: url),
+           let text = String(data: data, encoding: .isoLatin1),
+           let range = text.range(of: "com.apple.security.application-groups"),
+           let start = text.range(of: "<string>", range: range.upperBound..<text.endIndex),
+           let end = text.range(of: "</string>", range: start.upperBound..<text.endIndex) {
+            let group = String(text[start.upperBound..<end.lowerBound])
+            if !group.isEmpty { return group }
         }
         return "group.com.king.videolivetranslate"
     }()
