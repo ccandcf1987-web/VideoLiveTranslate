@@ -5,6 +5,14 @@ jobs:
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Unpack v3 source
+        run: |
+          rm -rf .src_tmp && mkdir .src_tmp
+          unzip -q -o VideoLiveTranslate-src.zip -d .src_tmp
+          if [ -d .src_tmp/VideoLiveTranslate ] && [ -f .src_tmp/VideoLiveTranslate/project.yml ]; then cp -R .src_tmp/VideoLiveTranslate/. ./; else cp -R .src_tmp/. ./; fi
+          ls -la
+          ls -R App Extension Shared
+          cat project.yml
       - name: Install XcodeGen
         run: brew install xcodegen
       - name: Generate project
