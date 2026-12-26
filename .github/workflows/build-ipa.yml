@@ -1,0 +1,26 @@
+name: build-ipa
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Generate project
+        run: xcodegen generate
+      - name: Build unsigned
+        run: |
+          set -o pipefail
+          xcodebuild -project VideoLiveTranslate.xcodeproj -scheme VideoLiveTranslate -configuration Release -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO -derivedDataPath build 2>&1 | tee build.log || (grep -E 'error:' build.log | head -50; exit 1)
+          APP=$(find build -name 'VideoLiveTranslate.app' -path '*Release-iphoneos*' | head -1)
+          test -n "$APP"
+          mkdir -p Payload
+          cp -R "$APP" Payload/
+          ditto -c -k --sequesterRsrc --keepParent Payload VideoLiveTranslate-unsigned.ipa
+          unzip -l VideoLiveTranslate-unsigned.ipa | grep -E 'Payload/VideoLiveTranslate.app/Info.plist|PlugIns/.*appex/Info.plist'
+          ls -lh VideoLiveTranslate-unsigned.ipa
+      - uses: actions/upload-artifact@v4
+        with:
+          name: VideoLiveTranslate-unsigned-ipa
+          path: VideoLiveTranslate-unsigned.ipa
