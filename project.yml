@@ -1,0 +1,77 @@
+name: VideoLiveTranslate
+options:
+  bundleIdPrefix: com.king
+  deploymentTarget:
+    iOS: "17.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    TARGETED_DEVICE_FAMILY: "1,2"
+targets:
+  VideoLiveTranslate:
+    type: application
+    platform: iOS
+    sources:
+      - App
+      - Shared
+    dependencies:
+      - target: BroadcastExtension
+        embed: true
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: 视频实时翻译
+        CFBundleLocalizations: [zh-Hans, en]
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        NSMicrophoneUsageDescription: 用于实时字幕识别（广播抓取 App 内声音，不外放）
+        NSSpeechRecognitionUsageDescription: 用于把视频声音识别成文字后翻译
+        UIBackgroundModes: [audio]
+    entitlements:
+      path: App/VideoLiveTranslate.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - group.com.king.videolivetranslate
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.king.videolivetranslate
+        PRODUCT_NAME: VideoLiveTranslate
+        CODE_SIGNING_ALLOWED: "NO"
+  BroadcastExtension:
+    type: app-extension
+    platform: iOS
+    sources:
+      - Extension
+      - Shared
+    info:
+      path: Extension/Info.plist
+      properties:
+        CFBundleDisplayName: 视频实时翻译广播
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.broadcast-services-upload
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).SampleHandler
+          NSExtensionAttributes:
+            RPBroadcastProcessMode: RPProcessModeSampleBuffer
+    entitlements:
+      path: Extension/BroadcastExtension.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - group.com.king.videolivetranslate
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.king.videolivetranslate.broadcast
+        PRODUCT_NAME: BroadcastExtension
+        CODE_SIGNING_ALLOWED: "NO"
+        SKIP_INSTALL: "YES"
+schemes:
+  VideoLiveTranslate:
+    build:
+      targets:
+        VideoLiveTranslate: all
+    run:
+      config: Debug
+    archive:
+      config: Release
