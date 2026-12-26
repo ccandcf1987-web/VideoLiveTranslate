@@ -29,6 +29,11 @@ struct ContentView: View {
                         Spacer()
                         Text(model.status).font(.footnote).foregroundStyle(.secondary)
                     }
+                    Text(SharedStore.hasSharedContainer
+                         ? "共享区已连接：\(SharedStore.appGroup)"
+                         : "共享区未连接（扩展文字传不过来）：请用 SideStore 真装并保留扩展，不要装进 LiveContainer")
+                        .font(.footnote)
+                        .foregroundStyle(SharedStore.hasSharedContainer ? Color.secondary : Color.red)
                 }
 
                 Section("开始") {
